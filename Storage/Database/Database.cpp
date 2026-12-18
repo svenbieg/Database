@@ -107,38 +107,41 @@ for(UINT id=0; id<2; id++)
 		{
 		continue;
 		}
+	break;
 	}
 return header;
 }
 
 VOID Database::ValidateHeader(Node* header)
 {
-if(header->m_Id==HEADER_0)
+UINT size=header->GetSize();
+if(header->m_Block==HEADER_0)
 	{
 	try
 		{
 		auto header1=Node::Create(this, HEADER_1);
-		if(header1->m_Size!=header->m_Size)
+		UINT size1=header1->GetSize();
+		if(size!=size1)
 			throw InvalidArgumentException();
 		}
 	catch(InvalidArgumentException)
 		{
 		WriteHeader(HEADER_1, header);
+		WriteHeader(HEADER_0, header);
 		}
 	}
 else
 	{
 	WriteHeader(HEADER_0, header);
+	WriteHeader(HEADER_1, header);
 	}
 m_Header=header;
 }
 
-VOID Database::WriteHeader(UINT block_id, Entry* entry)
+VOID Database::WriteHeader(UINT block_id, Node* header)
 {
 m_Volume->Erase(block_id);
-auto block=Block::Create(m_Volume, block_id);
-entry->WriteToStream(block);
-block->Flush();
+throw NotImplementedException();
 }
 
 }}

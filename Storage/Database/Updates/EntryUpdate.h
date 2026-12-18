@@ -78,8 +78,8 @@ protected:
 	EntryUpdate* DeleteUpdate(EntryUpdate* Update);
 	EntryUpdate* GetUpdate();
 	EntryUpdate* NextUpdate(EntryUpdate* Update);
-	SIZE_T ReadFromStream(Entry* Entry, InputStream* Stream);
-	SIZE_T WriteToStream(Entry* Entry, OutputStream* Stream);
+	static SIZE_T ReadFromStream(Entry* Entry, InputStream* Stream);
+	static SIZE_T WriteToStream(Entry* Entry, OutputStream* Stream);
 	Entry* m_Entry;
 };
 

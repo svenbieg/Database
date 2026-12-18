@@ -67,7 +67,7 @@ protected:
 	NodeUpdate(Node* Node);
 
 	// Common
-	SIZE_T ReadFromStream(Node* Node, InputStream* Stream);
+	static SIZE_T ReadFromStream(Node* Node, InputStream* Stream);
 	Node* m_Node;
 };
 

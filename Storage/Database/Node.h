@@ -16,6 +16,7 @@
 #include "Collections/map.hpp"
 #include "Storage/Database/Updates/NodeUpdate.h"
 #include "Storage/Database/Entry.h"
+#include "Storage/Streams/StreamReader.h"
 #include "Storage/Xml/Xml.h"
 #include "Storage/File.h"
 
@@ -49,6 +50,7 @@ public:
 	using AttributeMap=Collections::map<Handle<String>, Handle<String>, UINT>;
 	using ChildList=Collections::list<Handle<Node>, UINT>;
 	using NodeUpdate=Storage::Database::Updates::NodeUpdate;
+	using StreamReader=Storage::Streams::StreamReader;
 	using XmlAttributeIterator=Storage::Xml::XmlAttributeIterator;
 	using XmlChildIterator=Storage::Xml::XmlChildIterator;
 
@@ -58,14 +60,6 @@ public:
 	friend NodeChildIterator;
 	friend NodeUpdate;
 	friend Object;
-
-	// Con-/Destructors
-	static inline Handle<Node> Create(Node* Parent, Handle<String> Tag=nullptr)
-		{
-		if(!Parent)
-			throw InvalidArgumentException();
-		return Object::Create<Node>(Parent, Tag);
-		}
 
 	// Common
 	BOOL Clear();
@@ -106,6 +100,12 @@ protected:
 		{
 		return Object::Create<Node>(Database, Tag);
 		}
+	static inline Handle<Node> Create(Node* Parent, Handle<String> Tag=nullptr)
+		{
+		if(!Parent)
+			throw InvalidArgumentException();
+		return Object::Create<Node>(Parent, Tag);
+		}
 
 private:
 	// Settings
@@ -113,6 +113,7 @@ private:
 
 	// Common
 	BOOL ClearInternal(Editor* Editor);
+	SIZE_T ReadFromStream(StreamReader& Reader);
 	AttributeMap m_Attributes;
 	ChildList m_Children;
 	Handle<String> m_Tag;

@@ -45,13 +45,20 @@ m_Updates.Delete();
 // Common
 //========
 
+UINT Entry::GetSize()const
+{
+if(!m_Record)
+	return 0;
+return m_Record->GetPosition();
+}
+
 SIZE_T Entry::ReadFromStream(InputStream* stream)
 {
 SIZE_T size=0;
 UINT id=0;
 size+=stream->Read(&id, sizeof(UINT));
 if(m_Id!=id)
-	throw NotFoundException();
+	throw InvalidArgumentException();
 size+=Dwarf::Read(stream, &m_Parent);
 return size;
 }
@@ -74,7 +81,6 @@ m_Block(block),
 m_Database(database),
 m_Id(id),
 m_Parent(0),
-m_Size(0),
 m_Volume(database->m_Volume)
 {}
 

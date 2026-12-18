@@ -74,6 +74,7 @@ public:
 	~Entry();
 
 	// Common
+	UINT GetSize()const;
 	virtual SIZE_T ReadFromStream(InputStream* Stream);
 	virtual SIZE_T WriteToStream(OutputStream* Stream);
 
@@ -106,7 +107,6 @@ protected:
 	Mutex m_Mutex;
 	UINT m_Parent;
 	Handle<Record> m_Record;
-	UINT m_Size;
 	EntryUpdateList m_Updates;
 	Volume* m_Volume;
 
