@@ -19,8 +19,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
+namespace Storage::Database {
 
 
 //==========================
@@ -87,7 +86,7 @@ if(!m_Redirection)
 VOID Database::Initialize()
 {
 m_Redirection=Redirection::Create(m_Volume, FileCreateMode::CreateAlways);
-m_Used+=Redirection::BLOCK_COUNT;
+m_Used=Redirection::BLOCK_COUNT;
 m_Header=Node::Create(this, "Header");
 WriteHeader(HEADER_0, m_Header);
 WriteHeader(HEADER_1, m_Header);
@@ -141,7 +140,8 @@ m_Header=header;
 VOID Database::WriteHeader(UINT block_id, Node* header)
 {
 m_Volume->Erase(block_id);
+
 throw NotImplementedException();
 }
 
-}}
+}

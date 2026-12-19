@@ -26,8 +26,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
+namespace Storage::Database {
 
 
 //==========
@@ -84,4 +83,4 @@ private:
 	Handle<Volume> m_Volume;
 };
 
-}}
+}

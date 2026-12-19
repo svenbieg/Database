@@ -140,10 +140,10 @@ return m_Attributes.contains(key);
 SIZE_T Node::ReadFromStream(InputStream* stream)
 {
 WriteLock lock(m_Mutex);
-SIZE_T size=0;
-size+=Entry::ReadFromStream(stream);
 StreamReader reader(stream);
-size+=ReadFromStream(reader);
+SIZE_T size=0;
+size+=Entry::ReadFromStream(reader);
+size+=Node::ReadFromStream(reader);
 if(!m_Tag)
 	throw InvalidArgumentException();
 return size;
@@ -254,46 +254,8 @@ SIZE_T Node::WriteToStream(OutputStream* stream)
 ReadLock lock(m_Mutex);
 StreamWriter writer(stream);
 SIZE_T size=0;
-size+=Entry::WriteToStream(stream);
-if(m_Value)
-	{
-	size+=writer.Print(m_Value);
-	return size;
-	}
-if(!m_Tag)
-	throw InvalidArgumentException();
-size+=writer.Print("<");
-size+=writer.Print(m_Tag);
-for(auto const& attr: m_Attributes)
-	{
-	auto const& key=attr.get_key();
-	auto const& value=attr.get_value();
-	size+=writer.Print(" ");
-	size+=writer.Print(key);
-	size+=writer.Print("=\"");
-	size+=writer.Print(value);
-	size+=writer.Print("\"");
-	}
-if(!m_Children.get_count())
-	{
-	size+=writer.Print(" />");
-	return size;
-	}
-size+=writer.Print(">");
-for(auto const& child: m_Children)
-	{
-	if(child->m_Block)
-		{
-		size+=writer.Print("<@%u />", child->m_Block);
-		}
-	else
-		{
-		size+=child->WriteToStream(stream);
-		}
-	}
-size+=writer.Print("</");
-size+=writer.Print(m_Tag);
-size+=writer.Print(">");
+size+=Entry::WriteToStream(writer);
+size+=Node::WriteToStream(writer);
 return size;
 }
 
@@ -395,6 +357,51 @@ if(!CharHelper::Equal(reader.LastChar, '>'))
 if(tag!=end_tag)
 	throw InvalidArgumentException();
 m_Tag=tag;
+return size;
+}
+
+SIZE_T Node::WriteToStream(StreamWriter& writer)
+{
+SIZE_T size=0;
+if(m_Value)
+	{
+	size+=writer.Print(m_Value);
+	return size;
+	}
+if(!m_Tag)
+	throw InvalidArgumentException();
+size+=writer.Print("<");
+size+=writer.Print(m_Tag);
+for(auto const& attr: m_Attributes)
+	{
+	auto const& key=attr.get_key();
+	auto const& value=attr.get_value();
+	size+=writer.Print(" ");
+	size+=writer.Print(key);
+	size+=writer.Print("=\"");
+	size+=writer.Print(value);
+	size+=writer.Print("\"");
+	}
+if(!m_Children.get_count())
+	{
+	size+=writer.Print(" />");
+	return size;
+	}
+size+=writer.Print(">");
+for(auto const& child: m_Children)
+	{
+	if(child->m_Block)
+		{
+		size+=writer.Print("<@%u />", child->m_Block);
+		}
+	else
+		{
+		size+=child->WriteToStream(writer);
+		}
+	}
+size+=writer.Print("</");
+size+=writer.Print(m_Tag);
+size+=writer.Print(">");
 return size;
 }
 

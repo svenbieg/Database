@@ -16,6 +16,8 @@
 
 #include "Concurrency/WriteLock.h"
 #include "Storage/Database/Updates/EntryUpdate.h"
+#include "Storage/Streams/StreamReader.h"
+#include "Storage/Streams/StreamWriter.h"
 #include "Storage/Record.h"
 
 
@@ -23,8 +25,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
+namespace Storage::Database {
 
 
 //======================
@@ -63,6 +64,8 @@ public:
 	using InputStream=Storage::Streams::InputStream;
 	using Mutex=Concurrency::Mutex;
 	using OutputStream=Storage::Streams::OutputStream;
+	using StreamReader=Storage::Streams::StreamReader;
+	using StreamWriter=Storage::Streams::StreamWriter;
 	using WriteLock=Concurrency::WriteLock;
 
 	// Friends
@@ -75,8 +78,8 @@ public:
 
 	// Common
 	UINT GetSize()const;
-	virtual SIZE_T ReadFromStream(InputStream* Stream);
-	virtual SIZE_T WriteToStream(OutputStream* Stream);
+	virtual SIZE_T ReadFromStream(InputStream* Stream)=0;
+	virtual SIZE_T WriteToStream(OutputStream* Stream)=0;
 
 protected:
 	// Con-/Destructors
@@ -100,6 +103,8 @@ protected:
 
 	// Common
 	VOID Invalidate(Editor* Editor);
+	SIZE_T ReadFromStream(StreamReader& Reader);
+	SIZE_T WriteToStream(StreamWriter& Writer);
 	UINT Release()noexcept override;
 	UINT m_Block;
 	Handle<Database> m_Database;
@@ -117,4 +122,4 @@ private:
 	static VOID SetEntry(Database* Database, UINT Id, Entry* Entry);
 };
 
-}}
+}

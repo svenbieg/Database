@@ -16,7 +16,6 @@
 #include "Collections/map.hpp"
 #include "Storage/Database/Updates/NodeUpdate.h"
 #include "Storage/Database/Entry.h"
-#include "Storage/Streams/StreamReader.h"
 #include "Storage/Xml/Xml.h"
 #include "Storage/File.h"
 
@@ -25,8 +24,7 @@
 // Namespace
 //===========
 
-namespace Storage {
-	namespace Database {
+namespace Storage::Database {
 
 
 //======================
@@ -50,7 +48,6 @@ public:
 	using AttributeMap=Collections::map<Handle<String>, Handle<String>, UINT>;
 	using ChildList=Collections::list<Handle<Node>, UINT>;
 	using NodeUpdate=Storage::Database::Updates::NodeUpdate;
-	using StreamReader=Storage::Streams::StreamReader;
 	using XmlAttributeIterator=Storage::Xml::XmlAttributeIterator;
 	using XmlChildIterator=Storage::Xml::XmlChildIterator;
 
@@ -114,6 +111,7 @@ private:
 	// Common
 	BOOL ClearInternal(Editor* Editor);
 	SIZE_T ReadFromStream(StreamReader& Reader);
+	SIZE_T WriteToStream(StreamWriter& Writer);
 	AttributeMap m_Attributes;
 	ChildList m_Children;
 	Handle<String> m_Tag;
@@ -216,4 +214,4 @@ protected:
 	Handle<Node> m_Node;
 };
 
-}}
+}
