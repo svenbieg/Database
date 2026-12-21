@@ -21,6 +21,11 @@ namespace Storage::Database
 template <class _key_t, class _value_t> class Map;
 }
 
+namespace Storage::Database::Internal
+{
+template <class _key_t, class _value_t> class MapParentGroup;
+}
+
 
 //===========
 // Namespace
@@ -39,9 +44,10 @@ class MapGroup: public Object
 public:
 	// Using
 	using _map_t=Map<_key_t, _value_t>;
+	using _map_parent_group_t=MapParentGroup<_key_t, _value_t>;
 
 	// Friends
-	friend _map_t;
+	friend _map_parent_group_t;
 	friend Object;
 
 	// Common

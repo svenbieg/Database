@@ -232,7 +232,7 @@ private:
 	MapUpdateLevel(_map_t* Map, WORD Level=-1): _base_t(Map), Level(Level) {}
 	static VOID Create(_map_t* Map, WORD Level)
 		{
-		EntryUpdate::ClearUpdates();
+		EntryUpdate::ClearUpdates(Map);
 		auto update=new MapUpdateLevel(Map, Level);
 		EntryUpdate::AppendUpdate(Map, update);
 		}
@@ -533,7 +533,7 @@ BOOL skip=false;
 auto update=EntryUpdate::GetUpdate(map);
 while(update)
 	{
-	auto add=dynamic_cast<MapUpdateAdd*>(update);
+	auto add=dynamic_cast<MapUpdateAdd<_key_t, _value_t>*>(update);
 	if(add)
 		{
 		if(add->Sequence==seq)
@@ -543,7 +543,7 @@ while(update)
 			break;
 			}
 		}
-	auto set=dynamic_cast<MapUpdateSet*>(update);
+	auto set=dynamic_cast<MapUpdateSet<_key_t, _value_t>*>(update);
 	if(set)
 		{
 		if(set->Sequence==seq)
@@ -581,7 +581,7 @@ while(update)
 			break;
 			}
 		}
-	auto remove=dynamic_cast<MapUpdateRemove*>(update);
+	auto remove=dynamic_cast<MapUpdateRemove<_key_t, _value_t>*>(update);
 	if(remove)
 		{
 		if(remove->Sequence==seq)

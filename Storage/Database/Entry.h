@@ -73,6 +73,7 @@ public:
 	~Entry();
 
 	// Common
+	inline UINT GetId()const { return m_Id; }
 	UINT GetSize()const;
 	virtual SIZE_T ReadFromStream(InputStream* Stream);
 	virtual SIZE_T WriteToStream(OutputStream* Stream);
