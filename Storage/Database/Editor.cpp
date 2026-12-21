@@ -13,6 +13,7 @@
 //=======
 
 #include "Storage/Database/Database.h"
+#include "Storage/Database/Map.h"
 
 
 //===========

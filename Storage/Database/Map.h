@@ -15,7 +15,9 @@
 #include "Collections/map.hpp"
 #include "Concurrency/ReadLock.h"
 #include "Concurrency/WriteLock.h"
-#include "Storage/Database/Updates/MapUpdate.h"
+#include "Storage/Database/Internal/MapGroup.h"
+#include "Storage/Database/Internal/MapItem.h"
+#include "Storage/Database/Internal/MapUpdate.h"
 #include "Storage/Database/Database.h"
 #include "Storage/Encoding/Unsigned.h"
 
@@ -45,10 +47,12 @@ public:
 
 	// Using
 	using _map_t=Map<_key_t, _value_t>;
+	using _map_item_t=Internal::MapItem<_key_t, _value_t>;
+	using _map_group_t=Internal::MapGroup<_key_t, _value_t>;
+	using _map_update_t=Internal::MapUpdate<_key_t, _value_t>;
 	using Dwarf=Storage::Encoding::Dwarf;
 	using ReadLock=Concurrency::ReadLock;
 	using WriteLock=Concurrency::WriteLock;
-	using MapUpdate=Updates::MapUpdate<_key_t, _value_t>;
 	using Unsigned=Storage::Encoding::Unsigned;
 
 	// Friends
@@ -78,42 +82,6 @@ public:
 	SIZE_T WriteToStream(OutputStream* Stream)override;
 
 private:
-	// Item
-	class Item: public Object
-		{
-		public:
-			// Friends
-			friend Object;
-
-			// Con-/Destructors
-			Item(): Sequence(-1) {}
-			static inline Handle<Item> Create() { return Object::Create<Item>(); }
-
-			// Common
-			_key_t Key;
-			UINT Sequence;
-			_value_t Value;
-		};
-
-	// Group
-	class Group: public Object
-		{
-		public:
-			// Friends
-			friend Object;
-
-			// Con-/Destructors
-			Group(): Id(0), Sequence(-1) {}
-			static inline Handle<Group> Create() { return Object::Create<Group>(); }
-
-			// Common
-			Handle<_map_t> Entry;
-			_key_t First;
-			UINT Id;
-			_key_t Last;
-			UINT Sequence;
-		};
-
 	// Item-Group
 	class ItemGroup
 		{
@@ -153,8 +121,8 @@ private:
 		};
 
 	// Using
-	using _item_map_t=Collections::map<_key_t, Handle<Item>, WORD, GROUP_SIZE>;
-	using _group_map_t=Collections::map<_key_t, Handle<Group>, WORD, GROUP_SIZE>;
+	using _item_map_t=Collections::map<_key_t, Handle<_map_item_t>, WORD, GROUP_SIZE>;
+	using _group_map_t=Collections::map<_key_t, Handle<_map_group_t>, WORD, GROUP_SIZE>;
 
 	// Con-/Destructors
 	Map(Database* Database, UINT Id);
@@ -188,6 +156,12 @@ private:
 		if(m_Level==0)
 			return ItemGroup::Set(Editor, Key, Value);
 		return ParentGroup::Set(Editor, Key, Value);
+		}
+	VOID SetLevel(WORD Level)
+		{
+		m_Items.clear();
+		m_Groups.clear();
+		m_Level=Level;
 		}
 	_item_map_t m_Items;
 	_group_map_t m_Groups;
@@ -234,10 +208,10 @@ if(m_Level==0)
 	Status status=ItemGroup::Set(editor, this, key, value);
 	if(status==Status::Overflow)
 		{
-		auto child=Map::Create(editor);
-		for(auto item: map->m_Items)
+		auto child=_map_t::Create(editor);
+		for(auto item: m_Items)
 			ItemGroup::Set(editor, child, item->Key, item->Value);
-		auto group=Group::Create();
+		auto group=_map_group_t::Create();
 		group->First=child->FirstKey();
 		group->Last=child->LastKey();
 		group->Map=child;
@@ -246,7 +220,10 @@ if(m_Level==0)
 		m_Items.clear();
 		m_Level=1;
 		if(m_Record)
-			new Updates::MapUpdateLevelUp<_key_t, _value_t>(this, m_Level, child);
+			{
+			Internal::MapUpdateLevel<_key_t, _value_t>::Create(this, m_Level);
+			Internal::MapUpdateAddChild<_key_t, _value_t>::Create(this, child);
+			}
 		Entry::Invalidate(editor);
 		return true;
 		}
@@ -305,19 +282,19 @@ return size;
 
 template <class _key_t, class _value_t>
 Map<_key_t, _value_t>::Map(Database* database, UINT id):
-Entry(database, id, MAP_ID),
+Entry(database, id, MAP_TYPE),
 m_Level(-1),
 m_Sequence(0)
 {
-m_Record=Record::Create(m_Volume, m_Block);
+m_Record=Record::Create(m_Volume, m_Id);
 ReadFromStream(m_Record);
 m_Record->SkipUpdates();
-MapUpdate::ReadFromStream(this, m_Record);
+_map_update_t::ReadFromStream(this, m_Record);
 }
 
 template <class _key_t, class _value_t>
 Map<_key_t, _value_t>::Map(Editor* editor):
-Entry(editor, MAP_ID),
+Entry(editor, MAP_TYPE),
 m_Level(0),
 m_Sequence(0)
 {}

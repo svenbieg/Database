@@ -16,7 +16,7 @@
 
 #include "Collections/ForwardList.h"
 #include "Concurrency/WriteLock.h"
-#include "Storage/Database/Updates/EntryUpdate.h"
+#include "Storage/Database/Internal/EntryUpdate.h"
 #include "Storage/Record.h"
 
 
@@ -58,7 +58,7 @@ class Entry: public virtual Object
 {
 public:
 	// Using
-	using EntryUpdate=Storage::Database::Updates::EntryUpdate;
+	using EntryUpdate=Storage::Database::Internal::EntryUpdate;
 	using InputStream=Storage::Streams::InputStream;
 	using Mutex=Concurrency::Mutex;
 	using OutputStream=Storage::Streams::OutputStream;
@@ -105,6 +105,7 @@ protected:
 	// Common
 	VOID Invalidate(Editor* Editor);
 	UINT Release()noexcept override;
+	virtual VOID SetParent(UINT Parent);
 	Handle<Database> m_Database;
 	UINT m_Id;
 	Mutex m_Mutex;
